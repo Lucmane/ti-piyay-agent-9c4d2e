@@ -62,6 +62,37 @@
       color: var(--muted);
     }
 
+    .version-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 9px;
+      background: rgba(17, 17, 17, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .ver-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .ver-btn.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
     .posters {
       display: flex;
       flex-direction: column;
@@ -174,6 +205,10 @@
         <span class="brand">Ti Piyay Klèb</span>
         <span class="sub">Affiches Agent</span>
       </div>
+      <div class="version-tabs" role="tablist" aria-label="Versions">
+        <button type="button" class="ver-btn" data-ver="v1" onclick="selectVersion('v1')">Version 1</button>
+        <button type="button" class="ver-btn is-active" data-ver="v2" onclick="selectVersion('v2')">Version 2</button>
+      </div>
     </header>
 
     <main class="posters">
@@ -181,10 +216,10 @@
         <div class="poster-meta">
           <span class="poster-idx">01 · FORMAT 4:5 (GROUPES WHATSAPP &amp; RÉSEAUX)</span>
           <div class="actions">
-            <button type="button" class="btn-share is-hidden" onclick="shareFile('ti-piyay-agent-4x5.png?v=3', 'ti-piyay-agent-4x5.png')">
+            <button type="button" class="btn-share is-hidden" id="share45">
               Partager
             </button>
-            <a class="btn-dl" href="ti-piyay-agent-4x5.png?v=3" download="ti-piyay-agent-4x5.png">
+            <a class="btn-dl" id="dl45" href="ti-piyay-kleb-v2-4x5.png?v=4" download="ti-piyay-kleb-v2-4x5.png">
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M8 2.5V10.5M8 10.5L5 7.5M8 10.5L11 7.5M2.5 13.5H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
@@ -193,7 +228,7 @@
           </div>
         </div>
         <div class="poster-frame" onclick="openLightbox('img45')">
-          <img id="img45" src="ti-piyay-agent-4x5.png?v=3" alt="Ti Piyay Klèb Agent 4:5" />
+          <img id="img45" src="ti-piyay-kleb-v2-4x5.png?v=4" alt="Ti Piyay Klèb Agent 4:5" />
         </div>
       </section>
 
@@ -201,10 +236,10 @@
         <div class="poster-meta">
           <span class="poster-idx">02 · FORMAT 9:16 (STATUT WHATSAPP &amp; STORIES)</span>
           <div class="actions">
-            <button type="button" class="btn-share is-hidden" onclick="shareFile('ti-piyay-agent-9x16-whatsapp.png?v=3', 'ti-piyay-agent-9x16-whatsapp.png')">
+            <button type="button" class="btn-share is-hidden" id="share916">
               Partager
             </button>
-            <a class="btn-dl" href="ti-piyay-agent-9x16-whatsapp.png?v=3" download="ti-piyay-agent-9x16-whatsapp.png">
+            <a class="btn-dl" id="dl916" href="ti-piyay-kleb-v2-9x16-whatsapp.png?v=4" download="ti-piyay-kleb-v2-9x16-whatsapp.png">
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M8 2.5V10.5M8 10.5L5 7.5M8 10.5L11 7.5M2.5 13.5H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
@@ -213,7 +248,7 @@
           </div>
         </div>
         <div class="poster-frame" onclick="openLightbox('img916')">
-          <img id="img916" src="ti-piyay-agent-9x16-whatsapp.png?v=3" alt="Ti Piyay Klèb Agent 9:16" />
+          <img id="img916" src="ti-piyay-kleb-v2-9x16-whatsapp.png?v=4" alt="Ti Piyay Klèb Agent 9:16" />
         </div>
       </section>
     </main>
@@ -229,9 +264,50 @@
   </div>
 
   <script>
+    const VERSIONS = {
+      v1: {
+        img45: "ti-piyay-agent-4x5.png?v=3",
+        dl45: "ti-piyay-kleb-v1-4x5.png",
+        img916: "ti-piyay-agent-9x16-whatsapp.png?v=3",
+        dl916: "ti-piyay-kleb-v1-9x16-whatsapp.png"
+      },
+      v2: {
+        img45: "ti-piyay-kleb-v2-4x5.png?v=4",
+        dl45: "ti-piyay-kleb-v2-4x5.png",
+        img916: "ti-piyay-kleb-v2-9x16-whatsapp.png?v=4",
+        dl916: "ti-piyay-kleb-v2-9x16-whatsapp.png"
+      }
+    };
+
+    let currentVer = "v2";
+
+    function selectVersion(ver) {
+      if (!VERSIONS[ver]) return;
+      currentVer = ver;
+      const cfg = VERSIONS[ver];
+      document.getElementById("img45").src = cfg.img45;
+      document.getElementById("dl45").href = cfg.img45;
+      document.getElementById("dl45").download = cfg.dl45;
+      document.getElementById("img916").src = cfg.img916;
+      document.getElementById("dl916").href = cfg.img916;
+      document.getElementById("dl916").download = cfg.dl916;
+      document.querySelectorAll(".ver-btn").forEach((b) => {
+        b.classList.toggle("is-active", b.dataset.ver === ver);
+      });
+    }
+
     if (navigator.share) {
       document.querySelectorAll(".btn-share").forEach((b) => b.classList.remove("is-hidden"));
     }
+
+    document.getElementById("share45").addEventListener("click", () => {
+      const cfg = VERSIONS[currentVer];
+      shareFile(cfg.img45, cfg.dl45);
+    });
+    document.getElementById("share916").addEventListener("click", () => {
+      const cfg = VERSIONS[currentVer];
+      shareFile(cfg.img916, cfg.dl916);
+    });
 
     async function shareFile(url, filename) {
       try {
